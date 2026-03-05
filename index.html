@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1117">
+<title>Health Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,500;9..40,700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --bg2: #151722;
+    --bg3: #1a1d2e;
+    --border: #1e2030;
+    --text: #e4e4e7;
+    --text2: #d4d4d8;
+    --text3: #a1a1aa;
+    --text4: #71717a;
+    --text5: #3f3f46;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --purple: #a78bfa;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(180deg, var(--bg3) 0%, var(--bg) 100%);
+    padding: 24px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #f4f4f5;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text4);
+    margin-top: 4px;
+    letter-spacing: 0.2px;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    color: var(--text4);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 10px;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:active { opacity: 0.5; }
+
+  /* Week nav */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .nav-arrow {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+  }
+
+  .nav-arrow:disabled { opacity: 0.3; }
+
+  .week-label {
+    font-size: 13px;
+    color: var(--text3);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  /* Day selector */
+  .day-row {
+    display: flex;
+    gap: 4px;
+    justify-content: space-between;
+  }
+
+  .day-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--text3);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .day-btn.selected {
+    background: var(--border);
+    border-color: var(--blue);
+    color: #f4f4f5;
+  }
+
+  .day-btn.today:not(.selected) {
+    background: #18192a;
+  }
+
+  .day-name {
+    font-size: 11px;
+    opacity: 0.6;
+    letter-spacing: 0.5px;
+  }
+
+  .day-num {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .day-dot {
+    height: 8px;
+    display: flex;
+    align-items: center;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    gap: 4px;
+    padding: 16px 20px 8px;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text4);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--border);
+    color: #f4f4f5;
+  }
+
+  /* Section */
+  .section {
+    padding: 8px 20px 20px;
+  }
+
+  /* Score card */
+  .score-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .score-left { text-align: center; min-width: 70px; }
+
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: #f4f4f5;
+    line-height: 1;
+  }
+
+  .score-max {
+    font-size: 11px;
+    color: var(--text4);
+    margin-top: 2px;
+  }
+
+  .score-right { flex: 1; }
+
+  .progress-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .pct-label {
+    font-size: 11px;
+    color: var(--text4);
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* Category */
+  .cat-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    padding-left: 2px;
+  }
+
+  .cat-group { margin-bottom: 16px; }
+
+  /* Habit row */
+  .habit-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    color: inherit;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .habit-row:active { transform: scale(0.98); }
+
+  .habit-row.checked {
+    background: rgba(16,185,129,0.07);
+    border-color: rgba(16,185,129,0.2);
+  }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid #3f3f46;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    color: white;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .checkbox.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .habit-emoji { font-size: 18px; flex-shrink: 0; }
+
+  .habit-label {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text2);
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .habit-row.checked .habit-label {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+
+  .habit-pts {
+    font-size: 12px;
+    color: var(--text4);
+    font-weight: 600;
+  }
+
+  /* Grade card */
+  .grade-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid;
+    margin-bottom: 20px;
+  }
+
+  .grade-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .grade-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .grade-subtitle { font-size: 13px; color: var(--text3); margin-top: 4px; }
+
+  .streak-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(245,158,11,0.15);
+    color: var(--yellow);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Breakdown */
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .breakdown-day {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    min-width: 56px;
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .breakdown-day-name { font-weight: 700; width: 32px; }
+  .breakdown-day-num { font-size: 12px; opacity: 0.5; }
+
+  .mini-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .breakdown-pts {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text3);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  /* Consistency */
+  .consistency-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 13px;
+  }
+
+  .consistency-label { flex: 1; color: var(--text2); font-weight: 500; }
+  .consistency-pct { color: var(--text4); font-weight: 600; font-size: 12px; min-width: 28px; text-align: right; }
+
+  .consistency-bar {
+    width: 60px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .consistency-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 20px 20px 32px;
+    font-size: 11px;
+    color: var(--text5);
+    letter-spacing: 0.3px;
+  }
+
+  @keyframes checkPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+
+  .pop { animation: checkPop 0.35s ease; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const HABITS = [
+  { id: "no_sweet_tea", label: "No sweet tea during the day", emoji: "🍵", points: 10, category: "nutrition" },
+  { id: "vitamins", label: "Took all vitamins", emoji: "💊", points: 10, category: "nutrition" },
+  { id: "healthy_eating", label: "Ate healthy (low cholesterol)", emoji: "🥗", points: 15, category: "nutrition" },
+  { id: "no_shisha", label: "No shisha", emoji: "🚭", points: 20, category: "health" },
+  { id: "sleep_before_1", label: "Slept before 1 AM", emoji: "😴", points: 15, category: "health" },
+  { id: "gym", label: "Gym / weights", emoji: "🏋️", points: 15, category: "sport" },
+  { id: "padel", label: "Padel", emoji: "🎾", points: 15, category: "sport" },
+  { id: "walking", label: "Walking / steps", emoji: "🚶", points: 10, category: "sport" },
+];
+
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const MAX_DAILY = HABITS.reduce((s,h) => s + h.points, 0);
+const MAX_WEEKLY = MAX_DAILY * 7;
+const CATEGORIES = [
+  { key: "nutrition", label: "🍽 Nutrition" },
+  { key: "health", label: "❤️ Health" },
+  { key: "sport", label: "⚡ Sport" },
+];
+
+// State
+let data = {};
+let currentWeek = getWeekKey(new Date());
+let today = new Date().toISOString().split("T")[0];
+let selectedDay = today;
+let showWeekly = false;
+
+// Storage
+function loadData() {
+  try {
+    const raw = localStorage.getItem("health-tracker-data");
+    if (raw) data = JSON.parse(raw);
+  } catch(e) {}
+}
+
+function saveData() {
+  try {
+    localStorage.setItem("health-tracker-data", JSON.stringify(data));
+  } catch(e) {}
+}
+
+// Date utils
+function getWeekKey(date) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(d);
+  monday.setDate(diff);
+  return `${monday.getFullYear()}-${String(monday.getMonth()+1).padStart(2,"0")}-${String(monday.getDate()).padStart(2,"0")}`;
+}
+
+function getWeekDates(weekKey) {
+  const [y,m,d] = weekKey.split("-").map(Number);
+  const monday = new Date(y, m-1, d);
+  return Array.from({length:7}, (_,i) => {
+    const dt = new Date(monday);
+    dt.setDate(monday.getDate() + i);
+    return dt.toISOString().split("T")[0];
+  });
+}
+
+function formatDateShort(ds) {
+  return new Date(ds+"T12:00:00").getDate();
+}
+
+function formatRange(dates) {
+  const opts1 = { month: "short", day: "numeric" };
+  const opts2 = { month: "short", day: "numeric", year: "numeric" };
+  return new Date(dates[0]+"T12:00:00").toLocaleDateString("en-GB", opts1)
+    + " — " + new Date(dates[6]+"T12:00:00").toLocaleDateString("en-GB", opts2);
+}
+
+function getDayPoints(ds) {
+  const dd = data[ds] || {};
+  return HABITS.reduce((s,h) => s + (dd[h.id] ? h.points : 0), 0);
+}
+
+function getDayCount(ds) {
+  return Object.keys(data[ds] || {}).length;
+}
+
+function getWeekPoints(dates) {
+  return dates.reduce((s,d) => s + getDayPoints(d), 0);
+}
+
+function getGrade(pct) {
+  if (pct >= 90) return { label:"S", color:"#f59e0b", bg:"rgba(245,158,11,0.12)" };
+  if (pct >= 75) return { label:"A", color:"#10b981", bg:"rgba(16,185,129,0.12)" };
+  if (pct >= 60) return { label:"B", color:"#3b82f6", bg:"rgba(59,130,246,0.12)" };
+  if (pct >= 40) return { label:"C", color:"#a78bfa", bg:"rgba(167,139,250,0.12)" };
+  return { label:"D", color:"#ef4444", bg:"rgba(239,68,68,0.12)" };
+}
+
+function getStreak(dates) {
+  let streak = 0;
+  const ti = dates.indexOf(today);
+  if (ti === -1) return 0;
+  for (let i = ti; i >= 0; i--) {
+    if (getDayCount(dates[i]) >= 5) streak++; else break;
+  }
+  return streak;
+}
+
+function barColor(pct) {
+  if (pct >= 75) return "#10b981";
+  if (pct >= 50) return "#f59e0b";
+  return "#ef4444";
+}
+
+function barGradient(pct) {
+  if (pct >= 75) return "linear-gradient(90deg,#10b981,#34d399)";
+  if (pct >= 50) return "linear-gradient(90deg,#f59e0b,#fbbf24)";
+  return "linear-gradient(90deg,#ef4444,#f87171)";
+}
+
+// Toggle
+function toggleHabit(id) {
+  if (!data[selectedDay]) data[selectedDay] = {};
+  if (data[selectedDay][id]) delete data[selectedDay][id];
+  else data[selectedDay][id] = true;
+  saveData();
+
+  // Animate checkbox
+  const cb = document.querySelector(`[data-habit="${id}"] .checkbox`);
+  if (cb) { cb.classList.remove("pop"); void cb.offsetWidth; cb.classList.add("pop"); }
+
+  render();
+}
+
+function navigateWeek(dir) {
+  const [y,m,d] = currentWeek.split("-").map(Number);
+  const mon = new Date(y, m-1, d);
+  mon.setDate(mon.getDate() + dir*7);
+  currentWeek = getWeekKey(mon);
+  const dates = getWeekDates(currentWeek);
+  selectedDay = dir === -1 ? dates[6] : dates[0];
+  render();
+}
+
+function selectDay(d) {
+  selectedDay = d;
+  render();
+}
+
+function setView(weekly) {
+  showWeekly = weekly;
+  render();
+}
+
+function resetAll() {
+  if (confirm("Reset all data? This cannot be undone.")) {
+    data = {};
+    localStorage.removeItem("health-tracker-data");
+    render();
+  }
+}
+
+// Render
+function render() {
+  const weekDates = getWeekDates(currentWeek);
+  const isCurrentWeek = currentWeek === getWeekKey(new Date());
+  const todayPts = getDayPoints(selectedDay);
+  const todayPct = Math.round((todayPts / MAX_DAILY) * 100);
+  const weekPts = getWeekPoints(weekDates);
+  const weekPct = Math.round((weekPts / MAX_WEEKLY) * 100);
+  const grade = getGrade(weekPct);
+  const streak = getStreak(weekDates);
+
+  let html = `
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1>Health Tracker</h1>
+          <div class="subtitle">Build better habits, one day at a time</div>
+        </div>
+        <button class="reset-btn" onclick="resetAll()" title="Reset all data">↺</button>
+      </div>
+      <div class="week-nav">
+        <button class="nav-arrow" onclick="navigateWeek(-1)">‹</button>
+        <span class="week-label">${formatRange(weekDates)}</span>
+        <button class="nav-arrow" onclick="navigateWeek(1)" ${isCurrentWeek ? 'disabled' : ''}>›</button>
+      </div>
+      <div class="day-row">
+        ${weekDates.map((d,i) => {
+          const isSel = d === selectedDay;
+          const isT = d === today;
+          const cnt = getDayCount(d);
+          const pct = cnt / HABITS.length;
+          const dotColor = pct >= 0.8 ? "#10b981" : pct >= 0.5 ? "#f59e0b" : "#ef4444";
+          return `<button class="day-btn${isSel?' selected':''}${isT && !isSel?' today':''}" onclick="selectDay('${d}')">
+            <span class="day-name">${DAYS[i]}</span>
+            <span class="day-num">${formatDateShort(d)}</span>
+            <div class="day-dot">${pct > 0 ? `<div class="dot" style="background:${dotColor}"></div>` : ''}</div>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <button class="toggle-btn${!showWeekly?' active':''}" onclick="setView(false)">Daily Check-in</button>
+      <button class="toggle-btn${showWeekly?' active':''}" onclick="setView(true)">Weekly Summary</button>
+    </div>
+  `;
+
+  if (!showWeekly) {
+    // Daily view
+    html += `<div class="section">
+      <div class="score-card">
+        <div class="score-left">
+          <div class="score-number">${todayPts}</div>
+          <div class="score-max">/ ${MAX_DAILY} pts</div>
+        </div>
+        <div class="score-right">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${todayPct}%;background:${barGradient(todayPct)}"></div>
+          </div>
+          <span class="pct-label">${todayPct}% complete</span>
+        </div>
+      </div>`;
+
+    CATEGORIES.forEach(cat => {
+      const habits = HABITS.filter(h => h.category === cat.key);
+      html += `<div class="cat-group"><div class="cat-label">${cat.label}</div>`;
+      habits.forEach(h => {
+        const checked = !!(data[selectedDay] || {})[h.id];
+        html += `<div class="habit-row${checked?' checked':''}" data-habit="${h.id}" onclick="toggleHabit('${h.id}')">
+          <div class="checkbox${checked?' checked':''}">${checked ? '✓' : ''}</div>
+          <span class="habit-emoji">${h.emoji}</span>
+          <span class="habit-label">${h.label}</span>
+          <span class="habit-pts">+${h.points}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+
+    html += `</div>`;
+  } else {
+    // Weekly view
+    const gradeMsg = weekPct >= 90 ? "Outstanding week!" :
+                     weekPct >= 75 ? "Great progress!" :
+                     weekPct >= 60 ? "Solid effort, keep pushing!" :
+                     weekPct >= 40 ? "Room to improve — you got this!" :
+                     "Tough week. Fresh start ahead!";
+
+    html += `<div class="section">
+      <div class="grade-card" style="background:${grade.bg};border-color:${grade.color}33">
+        <div class="grade-letter" style="color:${grade.color}">${grade.label}</div>
+        <div>
+          <div class="grade-title">${weekPts} / ${MAX_WEEKLY} points</div>
+          <div class="grade-subtitle">${gradeMsg}</div>
+          ${streak > 0 ? `<div class="streak-badge">🔥 ${streak}-day streak</div>` : ''}
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${weekPct}%;background:linear-gradient(90deg,${grade.color},${grade.color}cc)"></div>
+        </div>
+      </div>
+
+      <div class="cat-label">📊 Daily Breakdown</div>
+      ${weekDates.map((d,i) => {
+        const pts = getDayPoints(d);
+        const pct = Math.round((pts / MAX_DAILY)*100);
+        const isFuture = d > today;
+        const color = pct >= 75 ? "#10b981" : pct >= 50 ? "#f59e0b" : pct > 0 ? "#ef4444" : "transparent";
+        return `<div class="breakdown-row" style="opacity:${isFuture?0.35:1}">
+          <div class="breakdown-day">
+            <span class="breakdown-day-name">${DAYS[i]}</span>
+            <span class="breakdown-day-num">${formatDateShort(d)}</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+          <span class="breakdown-pts">${pts}</span>
+        </div>`;
+      }).join("")}
+
+      <div class="cat-label" style="margin-top:24px">🎯 Habit Consistency</div>
+      ${HABITS.map(h => {
+        const totalDays = weekDates.filter(d => d <= today).length;
+        const completed = weekDates.filter(d => d <= today && (data[d]||{})[h.id]).length;
+        const pct = totalDays > 0 ? Math.round((completed/totalDays)*100) : 0;
+        const color = pct >= 75 ? "#10b981" : pct >= 50 ? "#f59e0b" : pct > 0 ? "#ef4444" : "transparent";
+        return `<div class="consistency-row">
+          <span style="font-size:16px">${h.emoji}</span>
+          <span class="consistency-label">${h.label}</span>
+          <span class="consistency-pct">${completed}/${totalDays}</span>
+          <div class="consistency-bar"><div class="consistency-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+
+  html += `<div class="footer">Your data is stored locally on this device</div>`;
+
+  document.getElementById("app").innerHTML = html;
+}
+
+// Init
+loadData();
+render();
+</script>
+</body>
+</html>
